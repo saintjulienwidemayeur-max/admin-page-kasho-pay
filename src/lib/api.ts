@@ -201,6 +201,21 @@ export type AdminHolderRow = {
   status: "none" | "needs_profile" | "registered" | "submitted" | "verified" | "failed"; reason: string | null;
   sentAt: string | null; lastAttemptAt: string | null; checkedAt: string | null;
 };
+/** What Freda needs for one customer, and what is missing. */
+export type AdminHolderChecklist = {
+  userId: string; name: string; items: { key: string; label: string; ok: boolean }[]; missing: string[];
+  doc: { type: string; hasFront: boolean; hasBack: boolean; backRequired: boolean; source: "customer" | "didit" | null };
+  contact: { phoneCode: string; phone: string; street: string; city: string; state: string; postalCode: string };
+  status: string; reason: string | null; holderId: string | null; lastAttemptAt: string | null; hasDiditSession: boolean;
+};
+export const adminHolderDetail = (a: { data: { userId: string } }) => call<AdminHolderChecklist>("adminHolderDetail", a.data);
+export const adminRefreshFromDidit = (a: { data: { userId: string } }) =>
+  call<{ didit: { session: boolean; filled: string[]; front: boolean; back: boolean; documentType: string | null }; checklist: AdminHolderChecklist }>("adminRefreshFromDidit", a.data);
+export const adminSaveHolderDetails = (a: { data: { userId: string; phoneCode?: string; phone?: string; street?: string; city?: string; state?: string; postalCode?: string; idNumber?: string; docType?: "NIN" | "PASSPORT" | "DRIVERS_LICENSE" | "VOTERS_CARD"; confirmPassword: string } }) =>
+  call<{ changed: string[]; checklist: AdminHolderChecklist }>("adminSaveHolderDetails", a.data);
+export const adminUploadHolderId = (a: { data: { userId: string; docType: "NIN" | "PASSPORT" | "DRIVERS_LICENSE" | "VOTERS_CARD"; front: string; back?: string; send?: boolean; confirmPassword: string } }) =>
+  call<{ sent: { state: string; reason: string | null; holderId: string | null } | null; checklist: AdminHolderChecklist }>("adminUploadHolderId", a.data);
+
 /** Progress of "send everyone who is waiting" (a background run on the server). */
 export type AdminBulkProgress = { running: boolean; total: number; done: number; sent: number; needCustomer: number; failed: number; startedAt: string | null; finishedAt: string | null };
 export const adminListHolders = () => call<{ mode: string; total: number; counts: Record<string, number>; items: AdminHolderRow[]; bulk: AdminBulkProgress; toSend: number }>("adminListHolders", {});

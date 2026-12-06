@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { adminFixWebhook, adminListHolders, adminSendAllHolders, adminSendHolder, adminWebhookStatus, type AdminHolderRow, type AdminRole } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { HolderDetailDialog } from "./holder-detail";
 import { Empty, ErrorBox, Loading, PasswordConfirm, Pill, Section, Stat, passwordError, when, type Tone } from "./shared";
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
@@ -27,6 +28,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
   });
   const [busy, setBusy] = useState<string | null>(null);
   const [sendingAll, setSendingAll] = useState(false);
+  const [detail, setDetail] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
@@ -50,6 +52,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
       <WebhookBanner role={role} />
       <BulkBar data={query.data} role={role} onSend={() => setSendingAll(true)} />
       {sendingAll && <SendAllDialog count={query.data.toSend} onClose={() => setSendingAll(false)} />}
+      {detail && <HolderDetailDialog key={detail} userId={detail} onClose={() => setDetail(null)} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         {(["none", "registered", "submitted", "verified", "failed", "needs_profile"] as const).map((k) => (
           <button key={k} type="button" className="text-left" onClick={() => setFilter(filter === k ? "all" : k)} aria-pressed={filter === k}>
@@ -82,6 +85,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
                       <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{when(r.lastAttemptAt)}</td>
                       {role === "super" && (
                         <td className="px-3 py-2.5 text-right">
+                          <Button size="sm" variant="outline" className="mb-2" onClick={() => setDetail(r.userId)}>Details</Button>
                           {r.status !== "verified" && (
                             <div className="flex flex-wrap justify-end gap-2">
                               <Button size="sm" disabled={busy !== null} onClick={() => void send(r, r.holderId ? "restart" : "new")}>

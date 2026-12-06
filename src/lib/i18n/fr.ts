@@ -3,6 +3,38 @@
 // Open the site with ?i18n-debug=1 to list untranslated strings in the console.
 
 export const FR: Record<string, string> = {
+  // holder details
+  "What Freda needs": "Ce dont Freda a besoin",
+  "Checklist": "Liste de contrôle",
+  "Nothing is missing": "Rien ne manque",
+  "Fill in what is missing, ask Didit again for the ID, then send the customer to Freda. Nothing is changed for the customer except what you save here.": "Renseignez ce qui manque, redemandez la pièce à Didit, puis envoyez le client à Freda. Rien n'est changé pour le client à part ce que vous enregistrez ici.",
+  "ID photo (front)": "Photo de la pièce (recto)",
+  "ID photo (back)": "Photo de la pièce (verso)",
+  "Date of birth": "Date de naissance",
+  "ID number": "Numéro de pièce",
+  "Ask Didit again": "Redemander à Didit",
+  "Ask Didit": "Demander à Didit",
+  "Reads this customer's verification again and fills what is missing (name, birth date, ID number, country, and the front and back photos of the document). It never replaces something that is already there, nor photos sent by the customer or an administrator.": "Relit la vérification de ce client et complète ce qui manque (nom, date de naissance, numéro de pièce, pays, et les photos recto et verso de la pièce). Ne remplace jamais ce qui est déjà là, ni les photos envoyées par le client ou un administrateur.",
+  "This customer has no Didit verification session.": "Ce client n'a aucune session de vérification Didit.",
+  "No Didit verification found for this customer.": "Aucune vérification Didit trouvée pour ce client.",
+  "Send the ID to Freda again": "Renvoyer la pièce à Freda",
+  "Send to Freda now": "Envoyer à Freda maintenant",
+  "Add what is missing": "Ajouter ce qui manque",
+  "Code": "Indicatif",
+  "ID number (leave empty to keep it)": "Numéro de pièce (laisser vide pour le garder)",
+  "The name and birth date come from the ID and are not edited here.": "Le nom et la date de naissance viennent de la pièce et ne se modifient pas ici.",
+  "Send the photos of the ID for the customer": "Envoyer les photos de la pièce pour le client",
+  "For when the customer sent you the photos another way. Physical document, whole, sharp, no screenshot. They replace the photos used so far.": "Pour quand le client vous a envoyé les photos autrement. Pièce physique, entière, nette, pas de capture d'écran. Elles remplacent les photos utilisées jusqu'ici.",
+  "Front": "Recto",
+  "Back": "Verso",
+  "Save the photos": "Enregistrer les photos",
+  "Save and send to Freda": "Enregistrer et envoyer à Freda",
+  "Photos saved.": "Photos enregistrées.",
+  "National ID card": "Carte d'identité nationale",
+  "Passport": "Passeport",
+  "Driver's license": "Permis de conduire",
+  "Voter's card": "Carte d'électeur",
+  "Nothing to save: fill in at least one field.": "Rien à enregistrer : renseignez au moins un champ.",
   // send everyone
   "Send everyone now": "Envoyer tout le monde maintenant",
   "Send everyone": "Envoyer tout le monde",
@@ -298,6 +330,12 @@ export const MONTHS_FR: Record<string, string> = {
 };
 
 export const PATTERNS: [RegExp, string][] = [
+  [/^What Freda needs: (.+)$/, "Ce dont Freda a besoin : $1"],
+  [/^(\d+) missing$/, "$1 manquant(s)"],
+  [/^Didit gave: (.+)\.$/, "Didit a donné : $1."],
+  [/^Didit had nothing new \(front (yes|no), back (yes|no)\)\.$/, "Didit n'avait rien de nouveau (recto $1, verso $2)."],
+  [/^Saved: (.+)\.$/, "Enregistré : $1."],
+  [/^Photos saved and sent to Freda: (.*)$/, "Photos enregistrées et envoyées à Freda : $1"],
   [/^Sending to Freda\.\.\. (\d+) \/ (\d+)$/, "Envoi à Freda... $1 / $2"],
   [/^(\d+) sent · (\d+) waiting for the customer's photo · (\d+) not sent$/, "$1 envoyés · $2 en attente de la photo du client · $3 non envoyés"],
   [/^(\d+) customer\(s\) were never sent to Freda$/, "$1 client(s) n'ont jamais été envoyés à Freda"],
