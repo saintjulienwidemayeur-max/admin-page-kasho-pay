@@ -3,6 +3,13 @@
 // Open the site with ?i18n-debug=1 to list untranslated strings in the console.
 
 export const FR: Record<string, string> = {
+  // send everyone
+  "Send everyone now": "Envoyer tout le monde maintenant",
+  "Send everyone": "Envoyer tout le monde",
+  "Everyone verified has been sent to Freda": "Tous les clients vérifiés ont été envoyés à Freda",
+  "Customers whose ID has no back photo are asked to add it in the app.": "Les clients dont la pièce n'a pas de photo du verso sont invités à l'ajouter dans l'application.",
+  "A run is already in progress.": "Un envoi est déjà en cours.",
+  "Each customer's ID is read again from Didit, then their card holder is registered at Freda and the ID is submitted for verification. This runs in the background, one customer at a time. A customer whose ID has no back photo gets a notification asking to add it in the app (once). Freda allows 5 verifications per customer per 24 hours.": "La pièce de chaque client est relue depuis Didit, puis son titulaire est enregistré chez Freda et la pièce est soumise pour vérification. Cela se fait en arrière-plan, un client à la fois. Un client dont la pièce n'a pas de photo du verso reçoit une notification lui demandant de l'ajouter dans l'application (une seule fois). Freda autorise 5 vérifications par client par 24 heures.",
   // benefits
   "Benefits": "Bénéfices",
   "Benefit": "Bénéfice",
@@ -291,11 +298,17 @@ export const MONTHS_FR: Record<string, string> = {
 };
 
 export const PATTERNS: [RegExp, string][] = [
-  [/^(\\d+) operation\\(s\\)$/, "$1 opération(s)"],
-  [/^(\\d+) operation\\(s\\) without a recorded charge$/, "$1 opération(s) sans frais enregistrés"],
+  [/^Sending to Freda\.\.\. (\d+) \/ (\d+)$/, "Envoi à Freda... $1 / $2"],
+  [/^(\d+) sent · (\d+) waiting for the customer's photo · (\d+) not sent$/, "$1 envoyés · $2 en attente de la photo du client · $3 non envoyés"],
+  [/^(\d+) customer\(s\) were never sent to Freda$/, "$1 client(s) n'ont jamais été envoyés à Freda"],
+  [/^Last run: (\d+) sent · (\d+) waiting for the customer's photo · (\d+) not sent \((.+)\)\.$/, "Dernier envoi : $1 envoyés · $2 en attente de la photo du client · $3 non envoyés ($4)."],
+  [/^Send (\d+) customer\(s\) to Freda$/, "Envoyer $1 client(s) à Freda"],
+  [/^Sending (\d+) customer\(s\) to Freda in the background\.$/, "Envoi de $1 client(s) à Freda en arrière-plan."],
+  [/^(\d+) operation\(s\)$/, "$1 opération(s)"],
+  [/^(\d+) operation\(s\) without a recorded charge$/, "$1 opération(s) sans frais enregistrés"],
   [/^Includes an estimate of (.+)$/, "Comprend une estimation de $1"],
-  [/^From (.+) to (.+)\\. Only completed operations\\. The benefit is what customers paid in fees minus what Freda charged\\. It does not include the 4\\.5 % Freda keeps when you add money to the Master Wallet, nor your own costs\\.$/, "Du $1 au $2. Seulement les opérations terminées. Le bénéfice est ce que les clients ont payé en frais moins ce que Freda a facturé. Il n'inclut pas les 4,5 % que Freda garde quand vous ajoutez de l'argent au Master Wallet, ni vos propres coûts."],
-  [/^(.+) up to (.+), then ([\\d.]+)%$/, "$1 jusqu'à $2, puis $3 %"],
+  [/^From (.+) to (.+)\. Only completed operations\. The benefit is what customers paid in fees minus what Freda charged\. It does not include the 4\.5 % Freda keeps when you add money to the Master Wallet, nor your own costs\.$/, "Du $1 au $2. Seulement les opérations terminées. Le bénéfice est ce que les clients ont payé en frais moins ce que Freda a facturé. Il n'inclut pas les 4,5 % que Freda garde quand vous ajoutez de l'argent au Master Wallet, ni vos propres coûts."],
+  [/^(.+) up to (.+), then ([\d.]+)%$/, "$1 jusqu'à $2, puis $3 %"],
   [/^Webhook fixed\. (\d+) holder\(s\) will be submitted again\.$/, "Webhook corrigé. $1 titulaire(s) seront soumis à nouveau."],
   [/^Freda sends to (\S+) but this server is (\S+)\.$/, "Freda envoie à $1 mais ce serveur est $2."],
   [/^Sent to Freda: (.*)$/, "Envoyé à Freda : $1"],

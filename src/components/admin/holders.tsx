@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { adminFixWebhook, adminListHolders, adminSendHolder, adminWebhookStatus, type AdminHolderRow, type AdminRole } from "@/lib/api";
+import { adminFixWebhook, adminListHolders, adminSendAllHolders, adminSendHolder, adminWebhookStatus, type AdminHolderRow, type AdminRole } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Empty, ErrorBox, Loading, PasswordConfirm, Pill, Section, Stat, passwordError, when, type Tone } from "./shared";
@@ -20,8 +20,13 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
 
 export function HoldersTab({ role }: { role: AdminRole }) {
   const qc = useQueryClient();
-  const query = useQuery({ queryKey: ["admin", "holders"], queryFn: adminListHolders, refetchInterval: 30_000 });
+  const query = useQuery({
+    queryKey: ["admin", "holders"], queryFn: adminListHolders,
+    // while the server sends everyone in the background, follow it every 4 seconds
+    refetchInterval: (q) => (q.state.data?.bulk.running ? 4_000 : 30_000),
+  });
   const [busy, setBusy] = useState<string | null>(null);
+  const [sendingAll, setSendingAll] = useState(false);
   const [filter, setFilter] = useState<string>("all");
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
@@ -43,6 +48,8 @@ export function HoldersTab({ role }: { role: AdminRole }) {
   return (
     <div className="space-y-6">
       <WebhookBanner role={role} />
+      <BulkBar data={query.data} role={role} onSend={() => setSendingAll(true)} />
+      {sendingAll && <SendAllDialog count={query.data.toSend} onClose={() => setSendingAll(false)} />}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
         {(["none", "registered", "submitted", "verified", "failed", "needs_profile"] as const).map((k) => (
           <button key={k} type="button" className="text-left" onClick={() => setFilter(filter === k ? "all" : k)} aria-pressed={filter === k}>
@@ -170,6 +177,69 @@ function FixWebhookDialog({ check, onClose }: { check: NonNullable<import("@/lib
           </div>
           <PasswordConfirm value={password} onChange={(p) => { setPassword(p); setPwError(""); }} error={pwError} busy={busy} />
           <DialogFooter><Button type="submit" className="w-full rounded-xl" disabled={!password || busy || !check.expectedUrl}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Fix</Button></DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Everyone whose holder never reached Freda: how many, a button to send them all, and the progress of the run. */
+function BulkBar({ data, role, onSend }: { data: NonNullable<ReturnType<typeof useQuery<Awaited<ReturnType<typeof adminListHolders>>>>["data"]>; role: AdminRole; onSend: () => void }) {
+  const b = data.bulk;
+  if (!b.running && data.toSend === 0 && !b.finishedAt) return null;
+  return (
+    <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
+      <div className="min-w-0">
+        {b.running ? (
+          <>
+            <p className="font-medium">{`Sending to Freda... ${b.done} / ${b.total}`}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{`${b.sent} sent · ${b.needCustomer} waiting for the customer's photo · ${b.failed} not sent`}</p>
+          </>
+        ) : (
+          <>
+            <p className="font-medium">{data.toSend > 0 ? `${data.toSend} customer(s) were never sent to Freda` : "Everyone verified has been sent to Freda"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {b.finishedAt ? `Last run: ${b.sent} sent · ${b.needCustomer} waiting for the customer's photo · ${b.failed} not sent (${when(b.finishedAt)}).` : "Customers whose ID has no back photo are asked to add it in the app."}
+            </p>
+          </>
+        )}
+      </div>
+      {role === "super" && !b.running && data.toSend > 0 && <Button size="sm" onClick={onSend}><Send className="h-3.5 w-3.5" /> Send everyone now</Button>}
+      {b.running && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+    </div>
+  );
+}
+
+function SendAllDialog({ count, onClose }: { count: number; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [password, setPassword] = useState("");
+  const [pwError, setPwError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    setPwError("");
+    try {
+      const r = await adminSendAllHolders({ data: { confirmPassword: password } });
+      toast.success(r.alreadyRunning ? "A run is already in progress." : `Sending ${r.queued} customer(s) to Freda in the background.`);
+      void qc.invalidateQueries({ queryKey: ["admin", "holders"] });
+      onClose();
+    } catch (e) {
+      const bad = passwordError(e);
+      if (bad) { setPassword(""); setPwError(bad); } else toast.error(errorMessage(e));
+    } finally { setBusy(false); }
+  };
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o && !busy) onClose(); }}>
+      <DialogContent className="rounded-2xl">
+        <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (password && !busy) void run(); }}>
+          <DialogHeader>
+            <DialogTitle>{`Send ${count} customer(s) to Freda`}</DialogTitle>
+            <DialogDescription>
+              Each customer's ID is read again from Didit, then their card holder is registered at Freda and the ID is submitted for verification. This runs in the background, one customer at a time. A customer whose ID has no back photo gets a notification asking to add it in the app (once). Freda allows 5 verifications per customer per 24 hours.
+            </DialogDescription>
+          </DialogHeader>
+          <PasswordConfirm value={password} onChange={(p) => { setPassword(p); setPwError(""); }} error={pwError} busy={busy} />
+          <DialogFooter><Button type="submit" className="w-full rounded-xl" disabled={!password || busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} Send everyone</Button></DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

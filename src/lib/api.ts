@@ -201,7 +201,11 @@ export type AdminHolderRow = {
   status: "none" | "needs_profile" | "registered" | "submitted" | "verified" | "failed"; reason: string | null;
   sentAt: string | null; lastAttemptAt: string | null; checkedAt: string | null;
 };
-export const adminListHolders = () => call<{ mode: string; total: number; counts: Record<string, number>; items: AdminHolderRow[] }>("adminListHolders", {});
+/** Progress of "send everyone who is waiting" (a background run on the server). */
+export type AdminBulkProgress = { running: boolean; total: number; done: number; sent: number; needCustomer: number; failed: number; startedAt: string | null; finishedAt: string | null };
+export const adminListHolders = () => call<{ mode: string; total: number; counts: Record<string, number>; items: AdminHolderRow[]; bulk: AdminBulkProgress; toSend: number }>("adminListHolders", {});
+/** Sends every customer whose holder never reached Freda, now (in the background). The password is asked again. */
+export const adminSendAllHolders = (a: { data: { confirmPassword: string } }) => call<{ queued: number; alreadyRunning: boolean; progress: AdminBulkProgress }>("adminSendAllHolders", a.data);
 /** Is Freda's webhook reaching the backend? (Freda sends a signed test event; `refresh` runs a new check.) */
 export type AdminWebhookCheck = {
   checkedAt: string; mode: "live" | "sandbox" | null; url: string | null; active: boolean | null; expectedUrl: string | null;
