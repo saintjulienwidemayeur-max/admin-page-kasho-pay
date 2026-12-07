@@ -179,7 +179,8 @@ function PhotosForm({ c, onChange }: { c: AdminHolderChecklist; onChange: (c: Ad
   const [pwError, setPwError] = useState("");
   const [busy, setBusy] = useState<"save" | "send" | null>(null);
   const needsBack = docType !== "PASSPORT";
-  const ready = !!front && (!needsBack || !!back);
+  // Only the side that is missing has to be sent: what is already saved (from Didit, say) is kept.
+  const ready = (!!front || (needsBack && !!back)) && (!!front || c.doc.hasFront) && (!needsBack || !!back || c.doc.hasBack);
 
   const choose = (side: "front" | "back") => async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -195,11 +196,11 @@ function PhotosForm({ c, onChange }: { c: AdminHolderChecklist; onChange: (c: Ad
   };
 
   const upload = async (send: boolean) => {
-    if (!front) return;
+    if (!ready) return;
     setBusy(send ? "send" : "save");
     setPwError("");
     try {
-      const r = await adminUploadHolderId({ data: { userId: c.userId, docType, front: front.dataUrl, ...(needsBack && back ? { back: back.dataUrl } : {}), send, confirmPassword: password } });
+      const r = await adminUploadHolderId({ data: { userId: c.userId, docType, ...(front ? { front: front.dataUrl } : {}), ...(needsBack && back ? { back: back.dataUrl } : {}), send, confirmPassword: password } });
       if (r.sent && (r.sent.state === "failed" || r.sent.state === "needs_profile")) toast.error(r.sent.reason ?? "Freda did not accept it.");
       else toast.success(send ? `Photos saved and sent to Freda: ${r.sent?.holderId ?? ""}` : "Photos saved.");
       setFront(null); setBack(null); setPassword("");
@@ -212,7 +213,7 @@ function PhotosForm({ c, onChange }: { c: AdminHolderChecklist; onChange: (c: Ad
 
   const Field = ({ id, label, photo, error, side }: { id: string; label: string; photo: IdPhoto | null; error: string | undefined; side: "front" | "back" }) => (
     <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{label}{!photo && (side === "front" ? !c.doc.hasFront : !c.doc.hasBack) && <span className="ml-2 text-xs font-normal text-destructive">Missing</span>}{!photo && (side === "front" ? c.doc.hasFront : c.doc.hasBack) && <span className="ml-2 text-xs font-normal text-muted-foreground">Already saved: add one only to replace it</span>}</Label>
       {photo ? (
         <div className="flex items-center gap-3 rounded-xl border border-border p-2">
           <img src={photo.dataUrl} alt="" className="h-14 w-20 rounded-lg object-cover" />
@@ -227,7 +228,7 @@ function PhotosForm({ c, onChange }: { c: AdminHolderChecklist; onChange: (c: Ad
   return (
     <form className="space-y-3 rounded-xl border border-border p-4" onSubmit={(e) => { e.preventDefault(); if (ready && password && busy === null) void upload(false); }}>
       <h3 className="text-sm font-semibold">Send the photos of the ID for the customer</h3>
-      <p className="text-xs text-muted-foreground">For when the customer sent you the photos another way. Physical document, whole, sharp, no screenshot. They replace the photos used so far.</p>
+      <p className="text-xs text-muted-foreground">For when the customer sent you the photos another way. Physical document, whole, sharp, no screenshot. Send only the photo that is missing: the other one is kept.</p>
       <div className="space-y-1.5">
         <Label>Document type</Label>
         <Select value={docType} onValueChange={(v) => { setDocType(v as DocType); if (v === "PASSPORT") setBack(null); }}>

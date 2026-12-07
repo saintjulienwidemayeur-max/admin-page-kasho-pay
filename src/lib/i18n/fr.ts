@@ -3,6 +3,8 @@
 // Open the site with ?i18n-debug=1 to list untranslated strings in the console.
 
 export const FR: Record<string, string> = {
+  "Missing": "Manquant",
+  "Already saved: add one only to replace it": "Déjà enregistrée : n'en ajoutez une que pour la remplacer",
   // holder details
   "What Freda needs": "Ce dont Freda a besoin",
   "Checklist": "Liste de contrôle",
@@ -24,7 +26,7 @@ export const FR: Record<string, string> = {
   "ID number (leave empty to keep it)": "Numéro de pièce (laisser vide pour le garder)",
   "The name and birth date come from the ID and are not edited here.": "Le nom et la date de naissance viennent de la pièce et ne se modifient pas ici.",
   "Send the photos of the ID for the customer": "Envoyer les photos de la pièce pour le client",
-  "For when the customer sent you the photos another way. Physical document, whole, sharp, no screenshot. They replace the photos used so far.": "Pour quand le client vous a envoyé les photos autrement. Pièce physique, entière, nette, pas de capture d'écran. Elles remplacent les photos utilisées jusqu'ici.",
+  "For when the customer sent you the photos another way. Physical document, whole, sharp, no screenshot. Send only the photo that is missing: the other one is kept.": "Pour quand le client vous a envoyé les photos autrement. Pièce physique, entière, nette, pas de capture d'écran. N'envoyez que la photo qui manque : l'autre est conservée.",
   "Front": "Recto",
   "Back": "Verso",
   "Save the photos": "Enregistrer les photos",

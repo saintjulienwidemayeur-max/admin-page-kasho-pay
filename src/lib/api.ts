@@ -213,7 +213,7 @@ export const adminRefreshFromDidit = (a: { data: { userId: string } }) =>
   call<{ didit: { session: boolean; filled: string[]; front: boolean; back: boolean; documentType: string | null }; checklist: AdminHolderChecklist }>("adminRefreshFromDidit", a.data);
 export const adminSaveHolderDetails = (a: { data: { userId: string; phoneCode?: string; phone?: string; street?: string; city?: string; state?: string; postalCode?: string; idNumber?: string; docType?: "NIN" | "PASSPORT" | "DRIVERS_LICENSE" | "VOTERS_CARD"; confirmPassword: string } }) =>
   call<{ changed: string[]; checklist: AdminHolderChecklist }>("adminSaveHolderDetails", a.data);
-export const adminUploadHolderId = (a: { data: { userId: string; docType: "NIN" | "PASSPORT" | "DRIVERS_LICENSE" | "VOTERS_CARD"; front: string; back?: string; send?: boolean; confirmPassword: string } }) =>
+export const adminUploadHolderId = (a: { data: { userId: string; docType: "NIN" | "PASSPORT" | "DRIVERS_LICENSE" | "VOTERS_CARD"; front?: string; back?: string; send?: boolean; confirmPassword: string } }) =>
   call<{ sent: { state: string; reason: string | null; holderId: string | null } | null; checklist: AdminHolderChecklist }>("adminUploadHolderId", a.data);
 
 /** Progress of "send everyone who is waiting" (a background run on the server). */
