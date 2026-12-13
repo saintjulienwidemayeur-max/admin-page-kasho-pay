@@ -207,6 +207,7 @@ export type AdminHolderChecklist = {
   doc: { type: string; hasFront: boolean; hasBack: boolean; backRequired: boolean; source: "customer" | "didit" | null };
   contact: { phoneCode: string; phone: string; street: string; city: string; state: string; postalCode: string };
   status: string; reason: string | null; holderId: string | null; lastAttemptAt: string | null; hasDiditSession: boolean;
+  sentAt: string | null;
 };
 export const adminHolderDetail = (a: { data: { userId: string } }) => call<AdminHolderChecklist>("adminHolderDetail", a.data);
 export const adminRefreshFromDidit = (a: { data: { userId: string } }) =>

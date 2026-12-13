@@ -71,7 +71,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
             <table className="w-full min-w-[820px] text-sm">
               <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
                 <th className="px-3 py-2 font-medium">Customer</th><th className="px-3 py-2 font-medium">Status</th><th className="px-3 py-2 font-medium">Freda holder</th>
-                <th className="px-3 py-2 font-medium">Sent</th><th className="px-3 py-2 font-medium">Last try</th>{role === "super" && <th className="px-3 py-2" />}
+                <th className="px-3 py-2 font-medium">Sent to Freda</th><th className="px-3 py-2 font-medium">Last try</th>{role === "super" && <th className="px-3 py-2" />}
               </tr></thead>
               <tbody className="divide-y divide-border">
                 {shown.map((r) => {
@@ -81,7 +81,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
                       <td className="px-3 py-2.5"><p className="font-medium">{r.name}</p>{r.email && <p data-no-i18n className="break-all text-xs text-muted-foreground">{r.email}</p>}</td>
                       <td className="px-3 py-2.5"><Pill tone={st.tone}>{st.label}</Pill>{r.reason && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{r.reason}</p>}</td>
                       <td data-no-i18n className="px-3 py-2.5 font-mono text-xs">{r.holderId ?? "-"}</td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{when(r.sentAt)}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{r.sentAt ? when(r.sentAt) : "Not sent yet"}</td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">{when(r.lastAttemptAt)}</td>
                       {role === "super" && (
                         <td className="px-3 py-2.5 text-right">

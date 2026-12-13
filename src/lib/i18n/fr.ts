@@ -3,6 +3,9 @@
 // Open the site with ?i18n-debug=1 to list untranslated strings in the console.
 
 export const FR: Record<string, string> = {
+  "Sent to Freda": "Envoyé à Freda",
+  "Not sent yet": "Pas encore envoyé",
+  "Not sent to Freda yet.": "Pas encore envoyé à Freda.",
   "Missing": "Manquant",
   "Already saved: add one only to replace it": "Déjà enregistrée : n'en ajoutez une que pour la remplacer",
   // holder details

@@ -87,6 +87,7 @@ function Body({ c, onChange }: { c: AdminHolderChecklist; onChange: (c: AdminHol
         <p className="text-xs text-muted-foreground">
           {`Document: ${DOC_TYPES.find((d) => d.value === c.doc.type)?.label ?? c.doc.type}${c.doc.backRequired ? " (back needed)" : " (no back needed)"}${c.doc.source ? ` · photos from ${c.doc.source === "didit" ? "Didit" : "the customer / an administrator"}` : ""}.`}
         </p>
+        <p className="text-xs text-muted-foreground">{c.sentAt ? `Sent to Freda: ${when(c.sentAt)}` : "Not sent to Freda yet."}</p>
         {c.reason && <p className="rounded-lg bg-secondary/40 px-3 py-2 text-xs text-muted-foreground">{`Freda / our last message: ${c.reason}${c.lastAttemptAt ? ` (${when(c.lastAttemptAt)})` : ""}`}</p>}
       </section>
 
