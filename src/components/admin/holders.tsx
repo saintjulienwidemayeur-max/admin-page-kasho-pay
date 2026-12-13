@@ -33,7 +33,7 @@ export function HoldersTab({ role }: { role: AdminRole }) {
   if (query.isPending) return <Loading />;
   if (query.isError) return <ErrorBox error={query.error} onRetry={() => void query.refetch()} />;
   const { counts, items, mode, total } = query.data;
-  const shown = filter === "all" ? items : items.filter((i) => i.status === filter);
+  const shown = filter === "all" ? items : filter === "stuck" ? items.filter((i) => i.stuck) : items.filter((i) => i.status === filter);
 
   const send = async (row: AdminHolderRow, how: "new" | "restart") => {
     setBusy(`${row.userId}:${how}`);
@@ -50,6 +50,12 @@ export function HoldersTab({ role }: { role: AdminRole }) {
   return (
     <div className="space-y-6">
       <WebhookBanner role={role} />
+      {(query.data.stuck ?? 0) > 0 && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+          <p className="font-medium text-destructive">{`${query.data.stuck} customer(s) still have not reached Freda Pay Issuing after more than 24 hours.`}</p>
+          <Button size="sm" variant="outline" onClick={() => setFilter(filter === "stuck" ? "all" : "stuck")}>{filter === "stuck" ? "Show everyone" : "Show them"}</Button>
+        </div>
+      )}
       <BulkBar data={query.data} role={role} onSend={() => setSendingAll(true)} />
       {sendingAll && <SendAllDialog count={query.data.toSend} onClose={() => setSendingAll(false)} />}
       {detail && <HolderDetailDialog key={detail} userId={detail} onClose={() => setDetail(null)} />}

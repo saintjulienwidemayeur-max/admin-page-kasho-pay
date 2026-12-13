@@ -3,6 +3,8 @@
 // Open the site with ?i18n-debug=1 to list untranslated strings in the console.
 
 export const FR: Record<string, string> = {
+  "Show them": "Les afficher",
+  "Show everyone": "Afficher tout le monde",
   "Sent to Freda": "Envoyé à Freda",
   "Not sent yet": "Pas encore envoyé",
   "Not sent to Freda yet.": "Pas encore envoyé à Freda.",
@@ -335,6 +337,7 @@ export const MONTHS_FR: Record<string, string> = {
 };
 
 export const PATTERNS: [RegExp, string][] = [
+  [/^(\d+) customer\(s\) still have not reached Freda Pay Issuing after more than 24 hours\.$/, "$1 client(s) ne sont toujours pas arrivés chez Freda Pay Issuing après plus de 24 heures."],
   [/^What Freda needs: (.+)$/, "Ce dont Freda a besoin : $1"],
   [/^(\d+) missing$/, "$1 manquant(s)"],
   [/^Didit gave: (.+)\.$/, "Didit a donné : $1."],
